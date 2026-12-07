@@ -14,4 +14,5 @@ module.exports = {
   Session: require('./Session'),
   GameSession: require('./GameSession'),
   RewardGrant: require('./RewardGrant'),
+  RecitationCheck: require('./RecitationCheck'),
 };

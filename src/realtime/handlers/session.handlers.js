@@ -36,6 +36,7 @@ module.exports = function registerSessionHandlers(io, socket) {
         marks: rooms.getMarks(code),
         buddy: rooms.getBuddy(code),
         mood: rooms.getMood(code),
+        recite: rooms.getRecite(code),
         students: existing.students.size,
       });
     }
@@ -81,6 +82,7 @@ module.exports = function registerSessionHandlers(io, socket) {
       marks: rooms.getMarks(code),
       buddy: rooms.getBuddy(code),
       mood: rooms.getMood(code),
+      recite: rooms.getRecite(code),
     });
   });
 
@@ -100,6 +102,7 @@ module.exports = function registerSessionHandlers(io, socket) {
     'session:board', // whiteboard ink — deliberately NOT volatile, see below
     'session:mark', // highlighter bands on the lesson — same contract as the board
     'session:buddy', // which child character the student sees, chosen by the tutor
+    'session:recite', // the word-by-word recitation test — reliable, like the board
   ];
   // High-frequency, disposable events: only the newest one has any value. Sent
   // volatile so that if a student's connection is momentarily backed up the
@@ -124,6 +127,7 @@ module.exports = function registerSessionHandlers(io, socket) {
       if (event === 'session:mark') rooms.applyMark(code, payload);
       if (event === 'session:buddy') rooms.setBuddy(code, payload?.buddy);
       if (event === 'session:mood') rooms.setMood(code, payload?.mood);
+      if (event === 'session:recite') rooms.applyRecite(code, payload);
       const target = socket.to(room(code));
       // ...but a null cursor means "pointer left the stage" and must land, or
       // the student is left with a pointer frozen mid-page.

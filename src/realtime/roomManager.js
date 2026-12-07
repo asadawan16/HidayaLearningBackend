@@ -1,7 +1,9 @@
 // In-memory room registry for live-mirror sessions. No Redis — valid for a single
 // cPanel/Passenger instance. If the platform is ever scaled horizontally this is
 // the one piece to move to a shared adapter (documented tradeoff).
-const rooms = new Map(); // code -> { code, hostSocketId, hostUserId, students:Set, context, board, marks, buddy, mood, expiresAt, graceTimer }
+const { foldRecite } = require('./reciteTest');
+
+const rooms = new Map(); // code -> { code, hostSocketId, hostUserId, students:Set, context, board, marks, buddy, mood, recite, expiresAt, graceTimer }
 
 // Whiteboard ink is the one mirrored thing that is not disposable: unlike the
 // pointer or a laser stroke, it is still on screen minutes after it was drawn,
@@ -70,6 +72,7 @@ module.exports = {
       marks: [],
       buddy: null,
       mood: null,
+      recite: null,
       expiresAt,
       graceTimer: null,
     };
@@ -154,6 +157,16 @@ module.exports = {
     if (r) r.mood = typeof mood === 'string' ? mood : null;
   },
   getMood: (code) => rooms.get(code)?.mood || null,
+
+  // The word-by-word recitation test, if one is running (realtime/reciteTest.js).
+  // Unlike the highlights it is NOT wiped by setContext: its marks are words
+  // (verseKey/position), not places on the stage, so they hold across page turns
+  // and a switch of layout — and the tutor may step to the board mid-test.
+  applyRecite(code, op) {
+    const r = rooms.get(code);
+    if (r) r.recite = foldRecite(r.recite, op);
+  },
+  getRecite: (code) => rooms.get(code)?.recite || null,
   destroy(code) {
     stopGrace(rooms.get(code));
     return rooms.delete(code);
