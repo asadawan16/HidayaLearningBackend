@@ -19,6 +19,6 @@ router.use('/academies', academy);
 router.use('/admin', admin); // admin content editing (auth enforced inside)
 router.use('/sessions', sessions); // Phase 2: live teaching session lifecycle
 router.use('/playground', playground); // Phase 4: reward grants for solo games
-router.use('/recitation', recitation); // C2: recitation tests (live, word by word) and their grades
+router.use('/recitation', recitation); // C2: recitation tests (live, and by link) and their grades
 
 module.exports = router;

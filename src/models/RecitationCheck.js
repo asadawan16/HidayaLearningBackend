@@ -3,7 +3,8 @@ const { Schema, model } = require('mongoose');
 // One recitation, checked and graded. Two ways in, one shape:
 //   source 'live'  the tutor marked it word by word in a live session (no student
 //                  name: keyed by the session and the date)
-//   source 'link'  the student recited on a test link and the device heard it (later)
+//   source 'link'  the student recited on a test link (RecitationLink) and the device
+//                  heard it; the server re-read what it heard against its own Word rows
 //
 // Every word is named { verseKey, position } — the Hidaya portal's key — and the
 // grade is the portal's class-quality scale, so the portal can read these later
@@ -33,6 +34,7 @@ const recitationCheckSchema = new Schema(
     clientId: { type: String, required: true, unique: true },
     source: { type: String, enum: ['live', 'link'], required: true },
     session: { type: Schema.Types.ObjectId, ref: 'Session', index: true },
+    link: { type: Schema.Types.ObjectId, ref: 'RecitationLink', index: true },
     sessionCode: { type: String, index: true },
     academy: { type: Schema.Types.ObjectId, ref: 'Academy', index: true },
     by: { type: Schema.Types.ObjectId, ref: 'User', index: true },
